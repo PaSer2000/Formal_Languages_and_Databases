@@ -1,0 +1,155 @@
+DROP TABLE FOURNIR;
+DROP TABLE TRAVAILLER;
+DROP TABLE FOURNISSEUR;
+DROP TABLE PRODUIT;
+DROP TABLE BUVETTE;
+DROP TABLE MATCH;
+DROP TABLE STADE;
+DROP TABLE EMPLOYE
+
+
+CREATE TABLE EMPLOYE (
+    NumE NUMBER,
+    Nom VARCHAR(50),
+    Prenom VARCHAR(50),
+    DateNaissance DATE,
+    CONSTRAINT pk_numE PRIMARY KEY (NumE),
+    CONSTRAINT ck_nom CHECK (Nom IS NOT NULL),
+    CONSTRAINT ck_prenom CHECK (Prenom IS NOT NULL),
+    CONSTRAINT ck_date_naissance CHECK (DateNaissance IS NOT NULL)
+);
+
+CREATE TABLE STADE (
+    NumS NUMBER,
+    NomS VARCHAR(50),
+    VilleS VARCHAR(50),
+    CONSTRAINT pk_numS PRIMARY KEY (NumS),
+    CONSTRAINT ck_nomS CHECK (NomS IS NOT NULL),
+    CONSTRAINT ck_villeS CHECK (VilleS IS NOT NULL)
+);
+
+
+CREATE TABLE MATCH (
+    NumM NUMBER,
+    Equipe1 VARCHAR(50),
+    Equipe2 VARCHAR(50),
+    DateM DATE,
+    HeureM VARCHAR(5),
+    NumS NUMBER,
+    CONSTRAINT pk_numM PRIMARY KEY (NumM),
+    CONSTRAINT ck_equipe1 CHECK (Equipe1 IS NOT NULL),
+    CONSTRAINT ck_equipe2 CHECK (Equipe2 IS NOT NULL),
+    CONSTRAINT ck_dateM CHECK (DateM IS NOT NULL),
+    CONSTRAINT ck_heureM CHECK (HeureM LIKE '[0-2][0-9]:[0-5][0-9]'),
+    CONSTRAINT fk_numS FOREIGN KEY (NumS) REFERENCES STADE(NumS)
+);
+
+
+CREATE TABLE BUVETTE (
+    NumB NUMBER,
+    Emplacement VARCHAR(50),
+    NumS NUMBER,
+    CONSTRAINT pk_numB PRIMARY KEY (NumB),
+    CONSTRAINT ck_emplacement CHECK (Emplacement IS NOT NULL),
+    CONSTRAINT fk_numS FOREIGN KEY (NumS) REFERENCES STADE(NumS)
+);
+
+
+CREATE TABLE PRODUIT (
+    NumP NUMBER,
+    Description VARCHAR(100),
+    Type VARCHAR(50),
+    Categorie VARCHAR(50),
+    CONSTRAINT pk_numP PRIMARY KEY (NumP),
+    CONSTRAINT ck_description CHECK (Description IS NOT NULL),
+    CONSTRAINT ck_type CHECK (Type IS NOT NULL),
+    CONSTRAINT ck_categorie CHECK (Categorie IS NOT NULL),
+);
+
+
+CREATE TABLE FOURNISSEUR (
+    NumF NUMBER,
+    NomF VARCHAR(50),
+    LigneAdresse VARCHAR(100),
+    CodePostal VARCHAR(10),
+    VilleF VARCHAR(50),
+    CONSTRAINT pk_numF PRIMARY KEY (NumF),
+    CONSTRAINT ck_nomF CHECK (NomF IS NOT NULL),
+    CONSTRAINT ck_ligne_adresse CHECK (LigneAdresse IS NOT NULL),
+    CONSTRAINT ck_code_postal CHECK (CodePostal IS NOT NULL),
+    CONSTRAINT ck_villeF CHECK (VilleF IS NOT NULL)
+);
+
+
+CREATE TABLE TRAVAILLER (
+    NumE NUMBER,
+    NumB NUMBER,
+    DateL DATE,
+    HeureDebut VARCHAR(5),
+    HeureFin VARCHAR(5),
+    CONSTRAINT pk_travail PRIMARY KEY (NumE, NumB, NumM),
+    CONSTRAINT ck_heure_debut CHECK (HeureDebut LIKE '[0-2][0-9]:[0-5][0-9]'),
+    CONSTRAINT ck_heure_fin CHECK (HeureFin LIKE '[0-2][0-9]:[0-5][0-9]'),
+    CONSTRAINT fk_numE FOREIGN KEY (NumE) REFERENCES EMPLOYE(NumE),
+    CONSTRAINT fk_numB FOREIGN KEY (NumB) REFERENCES BUVETTE(NumB),
+    CONSTRAINT fk_numM FOREIGN KEY (NumM) REFERENCES MATCH(NumM)
+);
+
+
+CREATE TABLE FOURNIR (
+    NumF NUMBER,
+    NumP NUMBER,
+    Quantite NUMBER,
+    PrixUnitaire NULBER,
+    CONSTRAINT pk_fournir PRIMARY KEY (NumF, NumP, NumS, DateL),
+    CONSTRAINT ck_quantite CHECK (Quantite >= 0),
+    CONSTRAINT ck_prixU CHECK (PrixUnitaire >= 0),
+    CONSTRAINT fk_numF FOREIGN KEY (NumF) REFERENCES FOURNISSEUR(NumF),
+    CONSTRAINT fk_numP FOREIGN KEY (NumP) REFERENCES PRODUIT(NumP),
+    CONSTRAINT fk_numS FOREIGN KEY (NumS) REFERENCES STADE(NumS)
+);
+
+-- Peuplement de la table STADE
+INSERT INTO STADE (NumS, NomS, VilleS) VALUES 
+(1, 'Stade 1', 'Toulouse');
+
+-- Peuplement de la table BUVETTE
+INSERT INTO BUVETTE (NumB, Emplacement, NumS) VALUES 
+(1, 'Aile Ouest', 1),
+(2, 'Aile Est', 1);
+
+-- Peuplement de la table EMPLOYE
+INSERT INTO EMPLOYE (NumE, Nom, Prenom, DateNaissance) VALUES 
+(1, 'Deschamps', 'Fleur', TO_DATE('04/03/1995', 'DD/MM/YYYY'));
+
+-- Peuplement de la table MATCH
+INSERT INTO MATCH (NumM, Equipe1, Equipe2, DateM, HeureM, NumS) VALUES 
+(1, 'Équipe A', 'Équipe B', TO_DATE('11/06/2019', 'DD/MM/YYYY'), '20:00', 1),
+(2, 'Équipe A', 'Équipe B', TO_DATE('11/06/2019', 'DD/MM/YYYY'), '19:00', 1);
+
+-- Peuplement de la table CALENDRIER
+INSERT INTO CALENDRIER (DateL) VALUES 
+(TO_DATE('11/06/2019', 'DD/MM/YYYY'));
+
+-- Peuplement de la table FOURNISSEUR
+INSERT INTO FOURNISSEUR (NumF, NomF, LigneAdresse, CodePostal, VilleF) VALUES 
+(1, 'SoGood', '21 rue de la République', '75000', 'Paris'),
+(2, 'SoBon', '11 route de Paris', '35000', 'Rennes');
+
+-- Peuplement de la table PRODUIT
+INSERT INTO PRODUIT (NumP, Description, Type, Categorie, Quantite, PrixUnitaire, NumB) VALUES 
+(1, 'Sandwichs chèvre tomate', 'végétarien', 'salé', 250, 1.60, 1),
+(2, 'Donuts chocolat', 'végétarien', 'sucré', 130, 1.25, 1),
+(3, 'Sandwichs thon mayo', 'viande', 'salé', 130, 1.35, 1);
+
+-- Peuplement de la table TRAVAILLE
+INSERT INTO TRAVAILLER (NumE, NumB, DateL, HeureDebut, HeureFin) VALUES 
+(1, 1, TO_DATE('11/06/2019', 'DD/MM/YYYY'), '20:00', '22:00'),
+(1, 2, TO_DATE('11/06/2019', 'DD/MM/YYYY'), '19:00', '22:00');
+
+-- Peuplement de la table FOURNIR
+INSERT INTO FOURNIR (NumF, NumP, Quantite, DateLivraison) VALUES 
+(1, 1, 250, TO_DATE('11/06/2019', 'DD/MM/YYYY')),
+(1, 2, 130, TO_DATE('11/06/2019', 'DD/MM/YYYY')),
+(2, 3, 130, TO_DATE('11/06/2019', 'DD/MM/YYYY'));
+

@@ -1,0 +1,320 @@
+------------------- TP1 -------------------
+
+DROP TABLE SUIVRE;
+DROP TABLE COURS;
+DROP TABLE LOUER;
+DROP TABLE MATERIEL;
+DROP TABLE SPECIALITE;
+DROP TABLE ADHERENT;
+DROP TABLE MONITEUR;
+
+CREATE TABLE MONITEUR (
+	numM NUMBER,
+	nomM VARCHAR2(30),
+	prenomM VARCHAR2(30),
+	adresseM VARCHAR2(30),
+	dateNaiss DATE,
+
+	CONSTRAINT pk_numM PRIMARY KEY (numM),
+	CONSTRAINT ck_nomM CHECK (nomM IS NOT NULL),
+	CONSTRAINT ck_prenomM CHECK (prenomM IS NOT NULL),
+	CONSTRAINT ck_adresseM CHECK (adresseM IS NOT NULL),
+	CONSTRAINT ck_dateNaiss CHECK (dateNaiss IS NOT NULL)
+);
+
+CREATE TABLE ADHERENT (
+	numA NUMBER,
+	nomA VARCHAR2(50),
+	prenomA VARCHAR2(50),
+	adresseA VARCHAR2(50),
+	telA  NUMBER,
+	ageA NUMBER,
+
+	CONSTRAINT pk_numA PRIMARY KEY (numA),
+	CONSTRAINT ck_nomA CHECK (nomA IS NOT NULL),
+	CONSTRAINT ck_prenomA CHECK (prenomA IS NOT NULL),
+	CONSTRAINT ck_adresseA CHECK (adresseA IS NOT NULL),
+	CONSTRAINT ck_ageA CHECK (ageA IS NOT NULL),
+    	CONSTRAINT ck_ageASup CHECK (ageA > 12 AND ageA < 100)
+);
+
+CREATE TABLE SPECIALITE(
+	idSpecialite NUMBER,
+	nomS VARCHAR2(50),
+
+	CONSTRAINT pk_idSpecialite PRIMARY KEY (idSpecialite),
+	CONSTRAINT ck_nomS CHECK (nomS IS NOT NULL),
+	CONSTRAINT ck_nomSliste CHECK (nomS in ('ski','monoski','raquette','snowboard'))
+);
+
+CREATE TABLE MATERIEL(
+	codeM NUMBER,
+	typeM VARCHAR2(50),
+	marque VARCHAR2(50),
+	prix NUMBER,
+	qteDispo NUMBER,
+
+	CONSTRAINT pk_codeM PRIMARY KEY (codeM),
+	CONSTRAINT ck_typeM CHECK (typeM IS NOT NULL),
+	CONSTRAINT ck_marque CHECK (marque IS NOT NULL),
+	CONSTRAINT ck_prix CHECK (prix IS NOT NULL),
+	CONSTRAINT ck_qteDispo CHECK (qteDispo IS NOT NULL),
+    	CONSTRAINT ck_qteDispoSup CHECK (qteDispo >0),
+    	CONSTRAINT ck_prixSup CHECK (prix >0)
+);
+
+CREATE TABLE LOUER(
+	numA NUMBER,
+	codeM NUMBER,
+	quantite NUMBER,
+
+	CONSTRAINT pk_numAcodeM PRIMARY KEY (numA, codeM),
+	CONSTRAINT ck_quantite CHECK (quantite IS NOT NULL),
+    	CONSTRAINT ck_quantiteSup CHECK (quantite >0),
+    
+	CONSTRAINT fk_numA FOREIGN KEY (numA) REFERENCES ADHERENT(numA) on delete cascade,
+	CONSTRAINT fk_codeM FOREIGN KEY (codeM) REFERENCES MATERIEL(codeM) on delete cascade
+);
+
+
+CREATE TABLE COURS(
+	codeC NUMBER,
+	niveau VARCHAR(50),
+	nbPlaces NUMBER,
+	dateCours DATE,
+	numM NUMBER,
+	idSpecialite NUMBER,
+
+	CONSTRAINT pk_codeC PRIMARY KEY (codeC),
+	CONSTRAINT ck_niveau CHECK (niveau IS NOT NULL),
+	CONSTRAINT ck_nbPlaces CHECK (nbPlaces IS NOT NULL),
+	CONSTRAINT ck_dateCours CHECK (dateCours IS NOT NULL),
+ 	CONSTRAINT ck_niveauOptions CHECK (niveau in ('debutant','moyen','confirmé','compétition')),
+    	CONSTRAINT ck_nbPlacesSup CHECK (nbPlaces > 0),
+   
+	CONSTRAINT fk_numM FOREIGN KEY (numM) REFERENCES MONITEUR(numM) on delete cascade,
+	CONSTRAINT fk_idSpecialite FOREIGN KEY (idSpecialite) REFERENCES SPECIALITE(idSpecialite) on delete cascade
+);
+
+CREATE TABLE SUIVRE(
+	codeC NUMBER,
+	numA NUMBER,
+
+	CONSTRAINT pk_numAcodeC PRIMARY KEY (numA, codeC),
+    
+	CONSTRAINT fk_numAsuiv FOREIGN KEY (numA) REFERENCES ADHERENT(numA) on delete cascade,
+	CONSTRAINT fk_codeCsuiv FOREIGN KEY (codeC) REFERENCES COURS(codeC) on delete cascade
+);
+
+
+insert into Moniteur values (1, 'Dupond', 'Jean', '12 route du col, Germ', TO_DATE('01-01-1980'));
+insert into Moniteur values (2, 'Martin', 'Sophie', 'Route du lac, Loudenvielle', TO_DATE('13-05-1988'));
+
+insert into Adherent values (1, 'Lars', 'Julien', '12 rue principale, Muret', 0666666666, 13);
+insert into Adherent values (2, 'Salma', 'Louise', '23 route de Tarbes, Pau', 0777777777, 26);
+insert into Adherent values (3, 'Jardin', 'Lucien', 'Route d’Espagne, Tarbes', NULL, 52);
+
+insert into Specialite values (1, 'ski');
+insert into Specialite values (2, 'snowboard');
+insert into Specialite values (3, 'raquette');
+
+insert into Materiel values (1, 'Ski', 'HyperGliss', 10, 2);
+insert into Materiel values (2, 'Snowboard', 'HyperGliss', 11, 3);
+insert into Materiel values (4, 'Raquette', 'Smash', 8, 2);
+
+insert into Louer values (3, 1, 1);
+insert into Louer values (2, 1, 2);
+
+insert into Cours values (1, 'debutant', 1, TO_DATE('01-02-2013'), 1, 2);
+insert into Cours values (2, 'moyen', 1, TO_DATE('02-02-2013'), 1, 2);
+------------------- TP1 -------------------
+
+DROP TABLE SUIVRE;
+DROP TABLE COURS;
+DROP TABLE LOUER;
+DROP TABLE MATERIEL;
+DROP TABLE SPECIALITE;
+DROP TABLE ADHERENT;
+DROP TABLE MONITEUR;
+
+CREATE TABLE MONITEUR (
+	numM NUMBER,
+	nomM VARCHAR2(30),
+	prenomM VARCHAR2(30),
+	adresseM VARCHAR2(30),
+	dateNaiss DATE,
+
+	CONSTRAINT pk_numM PRIMARY KEY (numM),
+	CONSTRAINT ck_nomM CHECK (nomM IS NOT NULL),
+	CONSTRAINT ck_prenomM CHECK (prenomM IS NOT NULL),
+	CONSTRAINT ck_adresseM CHECK (adresseM IS NOT NULL),
+	CONSTRAINT ck_dateNaiss CHECK (dateNaiss IS NOT NULL)
+);
+
+CREATE TABLE ADHERENT (
+	numA NUMBER,
+	nomA VARCHAR2(50),
+	prenomA VARCHAR2(50),
+	adresseA VARCHAR2(50),
+	telA  NUMBER,
+	ageA NUMBER,
+
+	CONSTRAINT pk_numA PRIMARY KEY (numA),
+	CONSTRAINT ck_nomA CHECK (nomA IS NOT NULL),
+	CONSTRAINT ck_prenomA CHECK (prenomA IS NOT NULL),
+	CONSTRAINT ck_adresseA CHECK (adresseA IS NOT NULL),
+	CONSTRAINT ck_ageA CHECK (ageA IS NOT NULL),
+    	CONSTRAINT ck_ageASup CHECK (ageA > 12 AND ageA < 100)
+);
+
+CREATE TABLE SPECIALITE(
+	idSpecialite NUMBER,
+	nomS VARCHAR2(50),
+
+	CONSTRAINT pk_idSpecialite PRIMARY KEY (idSpecialite),
+	CONSTRAINT ck_nomS CHECK (nomS IS NOT NULL),
+	CONSTRAINT ck_nomSliste CHECK (nomS in ('ski','monoski','raquette','snowboard'))
+);
+
+CREATE TABLE MATERIEL(
+	codeM NUMBER,
+	typeM VARCHAR2(50),
+	marque VARCHAR2(50),
+	prix NUMBER,
+	qteDispo NUMBER,
+
+	CONSTRAINT pk_codeM PRIMARY KEY (codeM),
+	CONSTRAINT ck_typeM CHECK (typeM IS NOT NULL),
+	CONSTRAINT ck_marque CHECK (marque IS NOT NULL),
+	CONSTRAINT ck_prix CHECK (prix IS NOT NULL),
+	CONSTRAINT ck_qteDispo CHECK (qteDispo IS NOT NULL),
+    	CONSTRAINT ck_qteDispoSup CHECK (qteDispo >0),
+    	CONSTRAINT ck_prixSup CHECK (prix >0)
+);
+
+CREATE TABLE LOUER(
+	numA NUMBER,
+	codeM NUMBER,
+	quantite NUMBER,
+
+	CONSTRAINT pk_numAcodeM PRIMARY KEY (numA, codeM),
+	CONSTRAINT ck_quantite CHECK (quantite IS NOT NULL),
+    	CONSTRAINT ck_quantiteSup CHECK (quantite >0),
+    
+	CONSTRAINT fk_numA FOREIGN KEY (numA) REFERENCES ADHERENT(numA) on delete cascade,
+	CONSTRAINT fk_codeM FOREIGN KEY (codeM) REFERENCES MATERIEL(codeM) on delete cascade
+);
+
+
+CREATE TABLE COURS(
+	codeC NUMBER,
+	niveau VARCHAR(50),
+	nbPlaces NUMBER,
+	dateCours DATE,
+	numM NUMBER,
+	idSpecialite NUMBER,
+
+	CONSTRAINT pk_codeC PRIMARY KEY (codeC),
+	CONSTRAINT ck_niveau CHECK (niveau IS NOT NULL),
+	CONSTRAINT ck_nbPlaces CHECK (nbPlaces IS NOT NULL),
+	CONSTRAINT ck_dateCours CHECK (dateCours IS NOT NULL),
+ 	CONSTRAINT ck_niveauOptions CHECK (niveau in ('debutant','moyen','confirmé','compétition')),
+    	CONSTRAINT ck_nbPlacesSup CHECK (nbPlaces > 0),
+   
+	CONSTRAINT fk_numM FOREIGN KEY (numM) REFERENCES MONITEUR(numM) on delete cascade,
+	CONSTRAINT fk_idSpecialite FOREIGN KEY (idSpecialite) REFERENCES SPECIALITE(idSpecialite) on delete cascade
+);
+
+CREATE TABLE SUIVRE(
+	codeC NUMBER,
+	numA NUMBER,
+
+	CONSTRAINT pk_numAcodeC PRIMARY KEY (numA, codeC),
+    
+	CONSTRAINT fk_numAsuiv FOREIGN KEY (numA) REFERENCES ADHERENT(numA) on delete cascade,
+	CONSTRAINT fk_codeCsuiv FOREIGN KEY (codeC) REFERENCES COURS(codeC) on delete cascade
+);
+
+
+insert into Moniteur values (1, 'Dupond', 'Jean', '12 route du col, Germ', TO_DATE('01-01-1980'));
+insert into Moniteur values (2, 'Martin', 'Sophie', 'Route du lac, Loudenvielle', TO_DATE('13-05-1988'));
+
+insert into Adherent values (1, 'Lars', 'Julien', '12 rue principale, Muret', 0666666666, 13);
+insert into Adherent values (2, 'Salma', 'Louise', '23 route de Tarbes, Pau', 0777777777, 26);
+insert into Adherent values (3, 'Jardin', 'Lucien', 'Route d’Espagne, Tarbes', NULL, 52);
+
+insert into Specialite values (1, 'ski');
+insert into Specialite values (2, 'snowboard');
+insert into Specialite values (3, 'raquette');
+
+insert into Materiel values (1, 'Ski', 'HyperGliss', 10, 2);
+insert into Materiel values (2, 'Snowboard', 'HyperGliss', 11, 3);
+insert into Materiel values (4, 'Raquette', 'Smash', 8, 2);
+
+insert into Louer values (3, 1, 1);
+insert into Louer values (2, 1, 2);
+
+insert into Cours values (1, 'debutant', 1, TO_DATE('01-02-2013'), 1, 2);
+insert into Cours values (2, 'moyen', 1, TO_DATE('02-02-2013'), 1, 2);
+insert into Cours values (3, 'debutant', 5, TO_DATE('01-02-2013'), 2, 1);
+
+insert into Suivre values (1, 1);
+insert into Suivre values (1, 2);
+insert into Suivre values (3, 1);
+insert into Suivre values (2, 3);
+
+------------------- TP2 -------------------
+
+--PARTIE 1/ Q1-Q2
+
+select * from Moniteur;
+
+-- Q3
+-- J'ai ajouté 'on delete cascade' à la fin des contraintes de clé étrangère
+-- cela facilite le suppression parce qu'on doit
+-- pas aller chercher dans tous les tables
+
+-- Q4a
+select * from MATERIEL;
+delete from MATERIEL
+where typeM = 'Raquette';
+select * from MATERIEL;
+
+-- Q4b
+select * from SUIVRE;
+delete from SUIVRE
+where NUMA = 1 and CODEC = 3;
+select * from SUIVRE;
+
+-- Q4c
+-- Problème lors de l'exécution de cette requête si des 
+-- lignes de la table SUIVRE font référence au cours 2 
+-- qui est sur le point d'être supprimé.
+-- On doit supprimer alors ceux qui suivent le cours 2 en SUIVRE
+-- ou ajouter "on delete cascade" en contrainte de clé étrangère
+select * from COURS;
+select * from SUIVRE;
+delete from COURS
+where CODEC = 2;
+select * from COURS;
+select * from SUIVRE;
+
+-- Q4d
+select * from ADHERENT;
+update ADHERENT
+set ADRESSEA = '23 route de Toulouse, Saint-Gaudens'
+where PRENOMA = 'Julien' and NOMA = 'Lars';
+select * from ADHERENT;
+
+-- Q4e 
+select * from MATERIEL;
+update MATERIEL
+set PRIX = PRIX * 1.1;
+select * from MATERIEL;
+
+-- Q4f
+select * from MATERIEL;
+update MATERIEL
+set QTEDISPO = QTEDISPO + 2
+where TYPEM = 'Ski';
+select * from MATERIEL;

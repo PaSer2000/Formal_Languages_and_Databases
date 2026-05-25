@@ -1,0 +1,10 @@
+EMPLOYEE (NumE, nom prenom dateNaissance)
+STADE (NumS, nomS, villeS)
+FOURNISSEUR (NumF, nomF, ligneAdresse, codePostal, villeF)
+PRODUIT (NumP, description, type, categorie)
+MATCH (NumM? equipe1, equipe2, dateM, heureM, #NumS)
+BUVETTE (NumB, emplacement, #NumS)
+Travailler (#NumeE, #NumM, #NumB, heureDebut, heureFin)
+Fournir (#NumP, #NumS, #NumF, #dateL, quantite, prixUnitaire)
+
+Si l'attribut commence par une majuscule alors clé primaire

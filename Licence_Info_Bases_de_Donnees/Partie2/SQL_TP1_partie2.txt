@@ -1,0 +1,106 @@
+CREATE/INSERT/UPDATE:
+
+Q2) On souhait ajouter les données suivantes:
+Le pilote n°8, Jarno TRULLI (nationalité italienne pilote en 2010 pour l'écurie n°6, Lotus. En 2010, sur le cicuit de Albert Park en Australie (circuit n°4), il a été 24e d'une course (course n°13) ayant eu lieu par temps sec.
+Donnez les ordres insert permettant d'insérer ces données.
+
+
+INSERT INTO PILOTE VALUES (8, 'TRULLI', 'Jarno', 'Italie');
+INSERT INTO APPARTENIR VALUES (8, 6, 2010);
+INSERT INTO COURSE VALUES (13, 2010, 'sec', 4);
+INSERT INTO EFFECTUER VALUES (13, 8, 24);
+
+
+Q3) Créez une table CIRCUIT_DISTANCE par recopie de la structure de la table CIRCUIT.
+
+
+create table CIRCUIT_DISTANCE as select * from CIRCUIT;
+
+
+Q4) Ajoutez à la table CIRCUIT_DISTANCE l'attribut DISTANCE de type NUMBER(4). Ce champ contient la longueur (en mètres) du circuit.
+
+
+ALTER TABLE CIRCUIT_DISTANCE
+ADD DISTANCE NUMBER(4);
+
+
+Q5) Le circuit n°4 mesure 5303m. Mettez à jour la table CIRCUIT_DISTANCE.
+
+
+UPDATE CIRCUIT_DISTANCE
+SET DISTANCE = 5303
+WHERE nuCi = 4;
+
+
+Q6) Supprimez de la table CIRCUIT_DISTANCE le circuit n°4.
+Essayez de le faire la même chose sur la table CIRCUIT. Que se passe-t-il? Comment résoudre le problème?
+
+
+DELETE FROM CIRCUIT_DISTANCE
+WHERE nuCi = 4;
+
+
+Q7) Supprimez la table CIRCUIT_DISTANCE
+
+
+DROP TABLE CIRCUIT_DISTANCE;
+
+
+Q8) Avec le dictionnaire des données, affichez la description de la table COURSE.
+
+
+DESCRIBE COURSE;
+
+
+Q9) Avec le dictionnaire de données, affichez le nom de toutes les tables créées.
+
+
+SELECT table_name 
+FROM all_tables;
+SELECT table_name from user_tables
+
+
+GESTION DES CONTRAINTES:
+
+Q10) Insérez le tuple suivant dans la table PILOTE: (8,'Dupont','Fabrice','France'). Que se passe-t-il? Expliquez pourquoi.
+
+
+Si on essaye d'insérer un pilote avec un nuPilote déjà existant (comme le numéro 8), 
+cela échouera à cause de la contrainte de clé primaire. La requête échouera si nuPilote = 8 existe déjà.
+
+
+Q11) Insérez le tuple suivant dans la table EFFECTUER : (14,7,2). Que se passe-t-il? Expliquez pourquoi.
+
+
+Si on essaye d'insérer des données dans la table EFFECTUER où les valeurs de nuCo et 
+nuPilote ne correspondent pas aux clés primaires de la table COURSE ou PILOTE, cela échouera à cause de la contrainte de clé étrangère.
+
+
+Q12) Modifiez le schéma de la table PILOTE de manière à ce que l'attribut nuPilote comporte 6 chiffres au maximum.
+Redéfinissez cet attribut en  5 chiffres.  Que ce passe-t-il? Expliquez pourquoi.
+
+
+ALTER TABLE PILOTE
+MODIFY nuPilote NUMBER(5);
+
+
+Q13) Rajoutez les contraintes d'intégralité suivantes:
+Le pays d'un circuit ne peut pas être nul
+L'année d'appartenance à une écurie est par défaut 2010.
+L'année d'appartenance à un e écurie est forcément >0
+Quelle est la différence entre ces trois déclarations?
+
+
+ALTER TABLE CIRCUIT
+ADD CONSTRAINT ck_paysCi_not_null CHECK (paysCi IS NOT NULL);
+ALTER TABLE APPARTENIR
+MODIFY (annee DEFAULT '2010');
+ALTER TABLE APPARTENIR
+ADD CONSTRAINT ck_annee_positive CHECK (annee > 0);
+
+
+Q14) Visualisez la liste de contraintes en affichant la vue concernéé du dictionnaire des données.
+
+
+SELECT constraint_name, table_name
+FROM user_constraints;

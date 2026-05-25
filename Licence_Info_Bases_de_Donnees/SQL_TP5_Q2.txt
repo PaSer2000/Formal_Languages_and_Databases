@@ -1,0 +1,92 @@
+/*Q2.a*/
+insert into EMPLOYEE (NumE, nom, prenom, dateNaissance)
+values (14, 'Serratos', 'Paul', '1990-07-18');
+
+/*Q2.b*/
+select * 
+from EMPLOYEE;
+
+/*Q2.c*/
+select * 
+from PRODUIT
+where categorie = 'sucré';
+
+/*Q2.d*/
+select * 
+from FOURNIR
+where quantite < 600;
+
+/*Q2.e*/
+select M.*, S.nomS
+from MATCH M
+join STADE S on M.NumS = S.NumS;
+
+/*Q2.f*/
+select distinct P.*
+from Fournir
+join PRODUIT P on Fournir.NumP = P.NumP
+
+/*Q2.g*/
+select * 
+from MATCH
+where dateM = '2018-06-16'; 
+
+/*Q2.h*/
+select BUVETTE.NumB, BUVETTE.emplacement, EMPLOYEE.nom, EMPLOYEE.prenom 
+from Travailler
+join BUVETTE on Travailler.NumB = BUVETTE.NumB
+join EMPLOYEE on Travailler.NumE = EMPLOYEE.NumE;
+
+/*Q2.i*/
+select distinct FOURNISSEUR.NumF, FOURNISSEUR.nomF 
+from Fournir
+join PRODUIT on Fournir.NumP = PRODUIT.NumP
+join FOURNISSEUR on Fournir.NumF = FOURNISSEUR.NumF
+WHERE PRODUIT.categorie != 'végétarien';
+
+/*Q2.j*/
+select distinct EMPLOYEE.nom, EMPLOYEE.prenom 
+from Travailler
+join MATCH on Travailler.NumM = MATCH.NumM
+join EMPLOYEE on Travailler.NumE = EMPLOYEE.NumE
+where MATCH.dateM = '2018-06-20' and Travailler.heureDebut >= '21:00:00';
+
+/*Q2.k*/
+select distinct PRODUIT.NumP, PRODUIT.description 
+from Fournir
+join PRODUIT on Fournir.NumP = PRODUIT.NumP
+where Fournir.prixUnitaire >= 3.50;
+
+/*Q2.l*/
+select * from EMPLOYEE
+where YEAR(dateNaissance) = 1994;
+
+/*Q2.m*/
+select * from MATCH
+where NumS IN (2, 3);
+
+/*Q2.n*/
+select e1.nom AS Nom1, e1.prenom AS Prenom1, e2.nom AS Nom2, e2.prenom AS Prenom2
+from EMPLOYEE e1, EMPLOYEE e2
+where e1.prenom = e2.prenom AND e1.NumE < e2.NumE;
+
+/*Q2.o*/
+select count(DISTINCT equipe1, equipe2) as NombreRencontres
+from MATCH
+where dateM < '2018-06-28'
+group by equipe1, equipe2
+having count(*) >= 2;
+
+/*Q2.p*/
+select distinct Travailler.NumE, EMPLOYEE.nom, EMPLOYEE.prenom 
+from Travailler
+join EMPLOYEE on Travailler.NumE = EMPLOYEE.NumE
+group by Travailler.NumE, EMPLOYEE.nom, EMPLOYEE.prenom
+having count(distinct NumB) > 1;
+
+/*Q2.q*/
+select distinct Travailler.NumE, EMPLOYEE.nom, EMPLOYEE.prenom 
+from Travailler
+join EMPLOYEE on Travailler.NumE = EMPLOYEE.NumE
+group by Travailler.NumE, Travailler.NumM
+having count(distinct NumB) > 1;

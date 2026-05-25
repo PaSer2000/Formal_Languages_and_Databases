@@ -1,0 +1,136 @@
+DROP TABLE SUIVRE;
+DROP TABLE COURS;
+DROP TABLE LOUER;
+DROP TABLE MATERIEL;
+DROP TABLE SPECIALITE;
+DROP TABLE ADHERENT;
+DROP TABLE MONITEUR;
+
+/* Remarques du TP
+
+Pas nécessaire d'écrire (... IS NOT NULL) pour chaque attribut
+Pour aléger le cours on écrit seul les nécessaires 
+(les attributs qui ont une condition après)
+
+*/
+
+CREATE TABLE MONITEUR (
+	numM NUMBER,
+	nomM VARCHAR2(20),
+	prenomM VARCHAR2(20),
+	adresseM VARCHAR2(30),
+	dateNaiss DATE,
+
+	CONSTRAINT pk_numM PRIMARY KEY (numM),
+	CONSTRAINT ck_nomM CHECK (nomM IS NOT NULL),
+	CONSTRAINT ck_prenomM CHECK (prenomM IS NOT NULL)
+);
+
+CREATE TABLE ADHERENT (
+	numA NUMBER,
+	nomA VARCHAR2(20),
+	prenomA VARCHAR2(20),
+	adresseA VARCHAR2(30),
+	telA  NUMBER,
+	ageA NUMBER,
+
+	CONSTRAINT pk_numA PRIMARY KEY (numA),
+	CONSTRAINT ck_nomA CHECK (nomA IS NOT NULL),
+	CONSTRAINT ck_prenomA CHECK (prenomA IS NOT NULL),
+	CONSTRAINT ck_ageA CHECK (ageA IS NOT NULL),
+    CONSTRAINT ck_ageASup CHECK (ageA > 12 AND ageA < 100)
+);
+
+CREATE TABLE SPECIALITE(
+	idSpecialite NUMBER,
+	nomS VARCHAR2(50),
+
+	CONSTRAINT pk_idSpecialite PRIMARY KEY (idSpecialite),
+	CONSTRAINT ck_nomS CHECK (nomS IS NOT NULL),
+	CONSTRAINT ck_nomSliste CHECK (nomS in ('ski','monoski','raquette','snowboard'))
+);
+
+CREATE TABLE MATERIEL(
+	codeM NUMBER,
+	typeM VARCHAR2(50),
+	marque VARCHAR2(50),
+	prix NUMBER,
+	qteDispo NUMBER,
+
+	CONSTRAINT pk_codeM PRIMARY KEY (codeM),
+	CONSTRAINT ck_typeM CHECK (typeM IS NOT NULL),
+	CONSTRAINT ck_prix CHECK (prix IS NOT NULL),
+	CONSTRAINT ck_qteDispo CHECK (qteDispo IS NOT NULL),
+    CONSTRAINT ck_qteDispoSup CHECK (qteDispo >0),
+    CONSTRAINT ck_prixSup CHECK (prix >0)
+);
+
+CREATE TABLE LOUER(
+	numA NUMBER,
+	codeM NUMBER,
+	quantite NUMBER,
+
+	CONSTRAINT pk_numAcodeM PRIMARY KEY (numA, codeM),
+	CONSTRAINT ck_quantite CHECK (quantite IS NOT NULL),
+    CONSTRAINT ck_quantiteSup CHECK (quantite >0),
+    
+	CONSTRAINT fk_numA FOREIGN KEY (numA) REFERENCES ADHERENT(numA) on delete cascade,
+	CONSTRAINT fk_codeM FOREIGN KEY (codeM) REFERENCES MATERIEL(codeM) on delete cascade
+);
+
+
+CREATE TABLE COURS(
+	codeC NUMBER,
+	niveau VARCHAR(50),
+	nbPlaces NUMBER,
+	dateCours DATE,
+	numM NUMBER,
+	idSpecialite NUMBER,
+
+	CONSTRAINT pk_codeC PRIMARY KEY (codeC),
+	CONSTRAINT ck_niveau CHECK (niveau IS NOT NULL),
+	CONSTRAINT ck_nbPlaces CHECK (nbPlaces IS NOT NULL),
+	CONSTRAINT ck_dateCours CHECK (dateCours IS NOT NULL),
+ 	CONSTRAINT ck_niveauOptions CHECK (niveau in ('debutant','moyen','confirmé','compétition')),
+    CONSTRAINT ck_nbPlacesSup CHECK (nbPlaces > 0),
+   
+	CONSTRAINT fk_numM FOREIGN KEY (numM) REFERENCES MONITEUR(numM) on delete cascade,
+	CONSTRAINT fk_idSpecialite FOREIGN KEY (idSpecialite) REFERENCES SPECIALITE(idSpecialite) on delete cascade
+);
+
+CREATE TABLE SUIVRE(
+	codeC NUMBER,
+	numA NUMBER,
+
+	CONSTRAINT pk_numAcodeC PRIMARY KEY (numA, codeC),
+    
+	CONSTRAINT fk_numAsuiv FOREIGN KEY (numA) REFERENCES ADHERENT(numA) on delete cascade,
+	CONSTRAINT fk_codeCsuiv FOREIGN KEY (codeC) REFERENCES COURS(codeC) on delete cascade
+);
+
+INSERT INTO MONITEUR VALUES (1,'Dupond','Jean','12 route du col, Germ',TO_DATE('01-01-1980'));
+INSERT INTO MONITEUR VALUES (2,'Martin','Sophie','Route du lac, Loudenvielle',TO_DATE('13-05-1988'));
+
+INSERT INTO ADHERENT VALUES (1,'Lars','Julien','12 rue principale, Muret',0666666666,13);
+INSERT INTO ADHERENT VALUES (2,'Salma','Louise','23 route de Tarbes, Pau',0777777777,26);
+INSERT INTO ADHERENT VALUES (3,'Jardin','Lucien','Route dEspagne, Tarbes',NULL,52);
+
+INSERT INTO SPECIALITE VALUES (1,'ski');
+INSERT INTO SPECIALITE VALUES (2,'snowboard');
+INSERT INTO SPECIALITE VALUES (3,'raquette');
+
+INSERT INTO MATERIEL VALUES (1,'ski','HyperGliss',10,2);
+INSERT INTO MATERIEL VALUES (2,'snowboard','HyperGliss',11,3);
+INSERT INTO MATERIEL VALUES (4,'raquette','Smash',8,2);
+
+INSERT INTO LOUER VALUES (3,1,1);
+INSERT INTO LOUER VALUES (2,1,2);
+
+INSERT INTO COURS VALUES (1,'debutant',1,TO_DATE('01-02-2013'),1,2);
+INSERT INTO COURS VALUES (2,'moyen',1,TO_DATE('02-02-2013'),1,2);
+INSERT INTO COURS VALUES (3,'debutant',5,TO_DATE('01-02-2013'),2,1);
+
+INSERT INTO SUIVRE VALUES(1,1);
+INSERT INTO SUIVRE VALUES(1,2);
+INSERT INTO SUIVRE VALUES(3,1);
+INSERT INTO SUIVRE VALUES(2,3);
